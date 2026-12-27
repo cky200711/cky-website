@@ -259,6 +259,11 @@
   .auth-submit[disabled]{opacity:.55;cursor:wait}
   .auth-note{color:var(--muted);font-size:13px;text-align:center;margin:16px 0 0;line-height:1.6}
   .auth-account-email{font-weight:700;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
+
+  .auth-forgot-row{text-align:right;margin:-6px 0 14px}
+  .auth-link{color:var(--muted);font-size:14px;font-weight:600;padding:4px 2px}
+  .auth-link:hover{color:var(--ink);text-decoration:underline}
+  .auth-back{display:block;margin:14px auto 0}
   @media(max-width:680px){
     .nav{gap:12px}
     .logo small{display:none}
@@ -463,9 +468,40 @@
           <label for="authConfirm">确认密码</label>
           <input id="authConfirm" type="password" autocomplete="new-password" placeholder="再输入一次密码">
         </div>
+        <div class="auth-forgot-row" id="forgotRow"><button class="auth-link" id="forgotLink" type="button">忘记密码？</button></div>
         <button class="btn btn-accent auth-submit" id="authSubmit" type="submit">登录</button>
       </form>
       <p class="auth-note">注册即表示你同意妥善保管自己的账号密码。<br>请使用常用邮箱，密码不要与其他网站相同。</p>
+    </div>
+
+    <div id="authForgotView" hidden>
+      <h2 class="auth-title">找回密码</h2>
+      <p class="auth-sub">输入注册邮箱，我们会发送一封密码重置邮件。</p>
+      <div class="auth-msg" id="forgotMsg" aria-live="polite"></div>
+      <form id="forgotForm" novalidate>
+        <div class="auth-field">
+          <label for="forgotEmail">邮箱</label>
+          <input id="forgotEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+        </div>
+        <button class="btn btn-accent auth-submit" id="forgotSubmit" type="submit">发送重置邮件</button>
+      </form>
+      <button class="auth-link auth-back" id="forgotBack" type="button">返回登录</button>
+    </div>
+    <div id="authResetView" hidden>
+      <h2 class="auth-title">设置新密码</h2>
+      <p class="auth-sub">为你的 cky 账号设置一个新密码，至少 8 位。</p>
+      <div class="auth-msg" id="resetMsg" aria-live="polite"></div>
+      <form id="resetForm" novalidate>
+        <div class="auth-field">
+          <label for="resetPassword">新密码</label>
+          <input id="resetPassword" type="password" autocomplete="new-password" placeholder="至少 8 位" required>
+        </div>
+        <div class="auth-field">
+          <label for="resetConfirm">确认新密码</label>
+          <input id="resetConfirm" type="password" autocomplete="new-password" placeholder="再输入一次新密码" required>
+        </div>
+        <button class="btn btn-accent auth-submit" id="resetSubmit" type="submit">确认修改密码</button>
+      </form>
     </div>
     <div id="authAccountView" hidden>
       <h2 class="auth-title">我的账号</h2>
@@ -575,6 +611,19 @@
   var accountMsg = document.getElementById("authAccountMsg");
   var accountEmail = document.getElementById("authAccountEmail");
   var logoutBtn = document.getElementById("authLogout");
+  var forgotRow = document.getElementById("forgotRow");
+  var forgotView = document.getElementById("authForgotView");
+  var resetView = document.getElementById("authResetView");
+  var forgotForm = document.getElementById("forgotForm");
+  var forgotEmail = document.getElementById("forgotEmail");
+  var forgotSubmit = document.getElementById("forgotSubmit");
+  var forgotMsg = document.getElementById("forgotMsg");
+  var resetForm = document.getElementById("resetForm");
+  var resetPassword = document.getElementById("resetPassword");
+  var resetConfirm = document.getElementById("resetConfirm");
+  var resetSubmit = document.getElementById("resetSubmit");
+  var resetMsg = document.getElementById("resetMsg");
+  var recoveryToken = null;
 
   function showMsg(el, text, ok){
     el.textContent = text || "";
@@ -657,19 +706,30 @@
     sub.textContent = isLogin ? "登录你的 cky 账号。" : "用邮箱注册一个 cky 账号，注册后立即登录。";
     submitBtn.textContent = isLogin ? "登录" : "注册并登录";
     confirmField.hidden = isLogin;
+    forgotRow.hidden = !isLogin;
     passwordInput.setAttribute("autocomplete", isLogin ? "current-password" : "new-password");
     showMsg(msg, "");
   }
-  function openAuth(){
+  function showView(name){
+    formView.hidden = name !== "form";
+    accountView.hidden = name !== "account";
+    forgotView.hidden = name !== "forgot";
+    resetView.hidden = name !== "reset";
+  }
+  function openAuth(view){
     lastFocus = document.activeElement;
     var loggedIn = !!(session && session.user && session.user.email);
-    formView.hidden = loggedIn;
-    accountView.hidden = !loggedIn;
+    showView(view || (loggedIn ? "account" : "form"));
     showMsg(msg, ""); showMsg(accountMsg, "");
     overlay.hidden = false;
     overlay.classList.add("open");
     document.body.style.overflow = "hidden";
-    setTimeout(function(){ (loggedIn ? logoutBtn : emailInput).focus(); }, 30);
+    setTimeout(function(){
+      var target = !forgotView.hidden ? forgotEmail
+        : !resetView.hidden ? resetPassword
+        : !accountView.hidden ? logoutBtn : emailInput;
+      target.focus();
+    }, 30);
   }
   function closeAuth(){
     overlay.classList.remove("open");
@@ -678,7 +738,7 @@
     if(lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  authBtn.addEventListener("click", openAuth);
+  authBtn.addEventListener("click", function(){ openAuth(); });
   if(mobileLink) mobileLink.addEventListener("click", function(e){
     e.preventDefault();
     var mm = document.getElementById("mobileMenu");
@@ -750,7 +810,100 @@
       if(data && data.access_token) saveSession(data);
     }).catch(function(){ saveSession(null); });
   }
+
+  document.getElementById("forgotLink").addEventListener("click", function(){
+    forgotEmail.value = emailInput.value.trim();
+    showMsg(forgotMsg, "");
+    showView("forgot");
+    setTimeout(function(){ forgotEmail.focus(); }, 30);
+  });
+  document.getElementById("forgotBack").addEventListener("click", function(){
+    showView("form");
+    setTimeout(function(){ emailInput.focus(); }, 30);
+  });
+  forgotForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var email = forgotEmail.value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showMsg(forgotMsg, "请输入正确的邮箱地址。"); forgotEmail.focus(); return; }
+    forgotSubmit.disabled = true;
+    forgotSubmit.textContent = "发送中…";
+    showMsg(forgotMsg, "");
+    api("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + "/"), {
+      method:"POST", body:{email:email}
+    }).then(function(){
+      showMsg(forgotMsg, "如果该邮箱已注册，密码重置邮件已发送，请查收邮箱（也看看垃圾箱）。链接一段时间后会失效，请尽快打开。", true);
+    }).catch(function(err){
+      showMsg(forgotMsg, friendlyError(err));
+    }).finally(function(){
+      forgotSubmit.disabled = false;
+      forgotSubmit.textContent = "发送重置邮件";
+    });
+  });
+  resetForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var password = resetPassword.value;
+    if(password.length < 8){ showMsg(resetMsg, "新密码至少需要 8 位。"); resetPassword.focus(); return; }
+    if(password !== resetConfirm.value){ showMsg(resetMsg, "两次输入的新密码不一致，请重新确认。"); resetConfirm.focus(); return; }
+    var token = recoveryToken || (session && session.access_token);
+    if(!token){ showMsg(resetMsg, "重置链接已失效，请重新发送重置邮件。"); return; }
+    resetSubmit.disabled = true;
+    resetSubmit.textContent = "修改中…";
+    showMsg(resetMsg, "");
+    api("/auth/v1/user", {method:"PUT", token:token, body:{password:password}}).then(function(user){
+      if(session && user && user.email){ session.user = {id:user.id, email:user.email}; try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); }catch(err){} renderAuthState(); }
+      recoveryToken = null;
+      resetPassword.value = ""; resetConfirm.value = "";
+      showMsg(resetMsg, "密码修改成功，你已登录！", true);
+      setTimeout(closeAuth, 900);
+    }).catch(function(err){
+      showMsg(resetMsg, friendlyError(err));
+    }).finally(function(){
+      resetSubmit.disabled = false;
+      resetSubmit.textContent = "确认修改密码";
+    });
+  });
+
+  /* handle auth email links landing back on the site (#access_token=...&type=recovery) */
+  function handleAuthHash(){
+    if(!location.hash || location.hash.length < 2) return false;
+    var params = new URLSearchParams(location.hash.slice(1));
+    var type = params.get("type");
+    var accessToken = params.get("access_token");
+    var errorDesc = params.get("error_description") || params.get("error");
+    if(!type && !accessToken && !errorDesc) return false;
+    history.replaceState(null, "", location.pathname + location.search);
+    if(errorDesc){
+      openAuth("form");
+      showMsg(msg, "邮件链接已失效或已被使用，请重新发送重置邮件。");
+      return true;
+    }
+    if(accessToken){
+      saveSession({
+        access_token: accessToken,
+        refresh_token: params.get("refresh_token"),
+        expires_in: parseInt(params.get("expires_in") || "3600", 10),
+        user: session && session.user
+      });
+      api("/auth/v1/user", {token: accessToken}).then(function(user){
+        if(user && user.email && session){
+          session.user = {id:user.id, email:user.email};
+          try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); }catch(e){}
+          renderAuthState();
+        }
+      }).catch(function(){});
+      if(type === "recovery"){
+        recoveryToken = accessToken;
+        openAuth("reset");
+      } else {
+        openAuth("account");
+      }
+      return true;
+    }
+    return false;
+  }
+
   loadSession();
+  handleAuthHash();
   if(session){
     var now = Math.floor(Date.now()/1000);
     if(session.expires_at && session.expires_at - now < 120) refreshSession();
