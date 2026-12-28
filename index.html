@@ -66,12 +66,6 @@
   .btn-ghost{border:1px solid var(--line);background:var(--surface)}
   .btn-ghost:hover{border-color:var(--ink)}
   .nav .btn{min-height:40px;padding:8px 18px}
-  .menu-btn{display:none;width:44px;height:44px;border-radius:12px;align-items:center;justify-content:center;margin-left:auto}
-  .menu-btn svg{width:24px;height:24px}
-  .mobile-menu{display:none;border-top:1px solid var(--line);padding:10px 24px 18px}
-  .mobile-menu.open{display:block}
-  .mobile-menu a{display:flex;align-items:center;min-height:48px;font-size:17px;font-weight:600;border-bottom:1px solid var(--line)}
-  .mobile-menu a:last-child{border-bottom:0}
 
   /* ---------- hero ---------- */
   .hero{padding-top:72px}
@@ -232,7 +226,6 @@
   }
   @media(max-width:680px){
     .nav-links,.nav .btn{display:none}
-    .menu-btn{display:flex}
     .hero{padding-top:44px}
     section{padding-top:68px}
     .stage-badge{margin-left:0}
@@ -293,8 +286,36 @@
   @media(max-width:680px){
     .nav{gap:12px}
     .logo small{display:none}
-    .nav .auth-btn{display:inline-flex;min-height:38px;padding:7px 14px;font-size:14px;margin-left:auto}
-    .menu-btn{margin-left:0}
+    .nav .auth-btn{display:none}
+  }
+
+  /* ---------- mobile bottom tab bar (WeChat style) ---------- */
+  .tabbar{display:none}
+  @media(max-width:680px){
+    body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+    section,main{scroll-margin-top:76px}
+    .tabbar{
+      display:grid;grid-template-columns:repeat(5,1fr);
+      position:fixed;left:0;right:0;bottom:0;z-index:60;
+      background:color-mix(in srgb,var(--surface) 92%,transparent);
+      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      border-top:1px solid var(--line);
+      padding-bottom:env(safe-area-inset-bottom,0px);
+    }
+    .tabbar a,.tabbar button{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      min-height:58px;padding:6px 0 4px;font-size:11px;font-weight:500;color:var(--muted);
+      -webkit-tap-highlight-color:transparent;
+    }
+    .tabbar svg{width:24px;height:24px;flex:none}
+    .tabbar .active{color:var(--ink);font-weight:700}
+    .tabbar .active svg{color:var(--accent)}
+    .tabbar .tab-icon{position:relative;display:flex}
+    .tabbar .tab-dot{
+      position:absolute;top:-1px;right:-3px;width:8px;height:8px;border-radius:50%;
+      background:#2e9e5b;border:1.5px solid var(--surface);display:none;
+    }
+    .tabbar button.logged-in .tab-dot{display:block}
   }
 </style>
 </head>
@@ -311,18 +332,7 @@
     </nav>
     <button class="btn auth-btn" id="authBtn" type="button"><span class="dot" aria-hidden="true"></span><span id="authBtnText">登录 / 注册</span></button>
     <a class="btn btn-dark" href="#contact">联系我们</a>
-    <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
   </div>
-  <nav class="mobile-menu" id="mobileMenu" aria-label="移动端导航">
-    <a href="#game">游戏</a>
-    <a href="#about">关于</a>
-    <a href="#updates">更新动态</a>
-    <a href="#news">动态</a>
-    <a href="#contact">联系我们</a>
-    <a href="#" id="mobileAuthLink">登录 / 注册</a>
-  </nav>
 </header>
 
 <main id="top">
@@ -693,6 +703,15 @@
   </div>
 </footer>
 
+
+<nav class="tabbar" aria-label="底部导航">
+  <a href="#top" data-tab="top" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>首页</span></a>
+  <a href="#game" data-tab="game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8h11A4.5 4.5 0 0 1 22 12.5c0 2.1-1.7 3.5-3.5 3.5-1 0-2-.5-2.7-1.3H8.2C7.5 15.5 6.5 16 5.5 16 3.7 16 2 14.6 2 12.5A4.5 4.5 0 0 1 6.5 8Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.5" cy="14" r=".6" fill="currentColor"/></svg><span>游戏</span></a>
+  <a href="#updates" data-tab="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v5h-5"/></svg><span>更新</span></a>
+  <a href="#news" data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>动态</span></a>
+  <button type="button" id="bottomAuthBtn" aria-label="登录或注册"><span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><span class="tab-dot" aria-hidden="true"></span></span><span>我的</span></button>
+</nav>
+
 <script>
 (function(){
   "use strict";
@@ -704,18 +723,24 @@
     header.classList.toggle("scrolled", scrollY > 8);
   }, {passive:true});
 
-  /* mobile menu */
-  var menuBtn = document.getElementById("menuBtn");
-  var mobileMenu = document.getElementById("mobileMenu");
-  menuBtn.addEventListener("click", function(){
-    var open = mobileMenu.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", open);
-    menuBtn.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+  /* mobile bottom tab bar: highlight current section */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tabbar [data-tab]"));
+  function setActiveTab(id){
+    tabs.forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab") === id); });
+  }
+  tabs.forEach(function(t){
+    t.addEventListener("click", function(){ setActiveTab(t.getAttribute("data-tab")); });
   });
-  mobileMenu.addEventListener("click", function(e){
-    if(e.target.tagName === "A"){ mobileMenu.classList.remove("open"); menuBtn.setAttribute("aria-expanded","false"); }
+  var tabMap = {top:"top", game:"game", about:"game", updates:"updates", news:"news", contact:"news"};
+  var tabIo = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting && tabMap[en.target.id]) setActiveTab(tabMap[en.target.id]);
+    });
+  }, {rootMargin:"-40% 0px -55% 0px"});
+  ["top","game","about","updates","news","contact"].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) tabIo.observe(el);
   });
-
   /* ticker: duplicate for seamless loop */
   var track = document.getElementById("tickerTrack");
   track.innerHTML += track.innerHTML;
@@ -743,7 +768,7 @@
   var overlay = document.getElementById("authOverlay");
   var authBtn = document.getElementById("authBtn");
   var authBtnText = document.getElementById("authBtnText");
-  var mobileLink = document.getElementById("mobileAuthLink");
+  var bottomAuthBtn = document.getElementById("bottomAuthBtn");
   var formView = document.getElementById("authFormView");
   var accountView = document.getElementById("authAccountView");
   var title = document.getElementById("authTitle");
@@ -801,13 +826,13 @@
       authBtn.classList.add("logged-in");
       authBtnText.textContent = email.split("@")[0];
       authBtn.setAttribute("aria-label", "我的账号：" + email);
-      if(mobileLink) mobileLink.textContent = "我的账号（" + email.split("@")[0] + "）";
+      if(bottomAuthBtn){ bottomAuthBtn.classList.add("logged-in"); bottomAuthBtn.setAttribute("aria-label", "我的账号：" + email); }
       accountEmail.textContent = email;
     } else {
       authBtn.classList.remove("logged-in");
       authBtnText.textContent = "登录 / 注册";
       authBtn.setAttribute("aria-label", "登录或注册");
-      if(mobileLink) mobileLink.textContent = "登录 / 注册";
+      if(bottomAuthBtn){ bottomAuthBtn.classList.remove("logged-in"); bottomAuthBtn.setAttribute("aria-label", "登录或注册"); }
     }
   }
   function api(path, options){
@@ -888,12 +913,7 @@
   }
 
   authBtn.addEventListener("click", function(){ openAuth(); });
-  if(mobileLink) mobileLink.addEventListener("click", function(e){
-    e.preventDefault();
-    var mm = document.getElementById("mobileMenu");
-    if(mm) mm.classList.remove("open");
-    openAuth();
-  });
+  if(bottomAuthBtn) bottomAuthBtn.addEventListener("click", function(){ openAuth(); });
   document.getElementById("authClose").addEventListener("click", closeAuth);
   overlay.addEventListener("click", function(e){ if(e.target === overlay) closeAuth(); });
   document.addEventListener("keydown", function(e){
