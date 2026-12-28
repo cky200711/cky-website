@@ -168,6 +168,32 @@
   .news h3{margin:0;font-size:18px;font-weight:700}
   .news .cat{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);padding:5px 12px;border-radius:999px;white-space:nowrap}
 
+
+  /* updates */
+  .updates{display:grid;gap:18px}
+  .update-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3.5vw,36px)}
+  .update-card.latest{border-color:var(--accent);box-shadow:0 18px 44px -28px rgba(232,168,18,.55)}
+  .update-card summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:44px}
+  .update-card summary::-webkit-details-marker{display:none}
+  .update-card summary time{font-family:"Archivo",sans-serif;font-size:14px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .update-card summary h3{margin:0;font-size:clamp(19px,2.6vw,25px);font-weight:900;line-height:1.3;flex:1;min-width:min(260px,100%)}
+  .update-badge{background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:12px;letter-spacing:.08em;padding:5px 12px;border-radius:999px;white-space:nowrap}
+  .update-toggle{color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
+  .update-card summary .update-toggle::after{content:"展开 ▾"}
+  .update-card[open] summary .update-toggle::after{content:"收起 ▴"}
+  .update-intro{color:var(--muted);margin:16px 0 0}
+  .update-group{margin-top:26px}
+  .update-group h4{margin:0 0 10px;font-size:16px;font-weight:900}
+  .update-group h4::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:10px;vertical-align:2px}
+  .update-group ol{margin:0;padding-left:22px;color:var(--muted);display:grid;gap:7px}
+  .update-group li::marker{color:var(--accent);font-weight:700}
+  .update-note{margin:26px 0 0;background:var(--accent-soft);border-radius:16px;padding:16px 18px;color:var(--ink);font-size:15px}
+  @media(max-width:680px){
+    .update-card{border-radius:20px}
+    .update-card summary{gap:8px 12px}
+    .update-toggle{margin-left:auto}
+  }
+
   /* cta */
   .cta{
     margin-top:96px;background:var(--dark);color:var(--dark-ink);border-radius:32px;
@@ -280,6 +306,7 @@
     <nav class="nav-links" aria-label="主导航">
       <a href="#game">游戏</a>
       <a href="#about">关于</a>
+      <a href="#updates">更新</a>
       <a href="#news">动态</a>
     </nav>
     <button class="btn auth-btn" id="authBtn" type="button"><span class="dot" aria-hidden="true"></span><span id="authBtnText">登录 / 注册</span></button>
@@ -291,6 +318,7 @@
   <nav class="mobile-menu" id="mobileMenu" aria-label="移动端导航">
     <a href="#game">游戏</a>
     <a href="#about">关于</a>
+    <a href="#updates">更新动态</a>
     <a href="#news">动态</a>
     <a href="#contact">联系我们</a>
     <a href="#" id="mobileAuthLink">登录 / 注册</a>
@@ -418,6 +446,125 @@
     </div>
   </section>
 
+
+  <!-- updates -->
+  <section id="updates">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2><span class="en">UPDATES</span>更新动态</h2>
+        <p>《首富之路》的版本更新记录，最新一版在最上面。</p>
+      </div>
+      <div class="updates">
+
+        <details class="update-card latest" open>
+          <summary>
+            <time datetime="2026-12-28">2026.12.28</time>
+            <h3>《首富之路》操作体验大改</h3>
+            <span class="update-badge">最新更新</span>
+            <span class="update-toggle" aria-hidden="true"></span>
+          </summary>
+          <p class="update-intro">听了大家的反馈，这次把操作体验大改了一遍。</p>
+
+          <div class="update-group">
+            <h4>金额一眼看懂</h4>
+            <ol>
+              <li>金额显示改成中文单位：1 万以下显示精确数字，1 万起显示「万 / 亿 / 万亿」（如 123.5万、500万、1.23亿），不用再挨个数位数，小数点也不会再标错。</li>
+            </ol>
+          </div>
+
+          <div class="update-group">
+            <h4>升级不用一下下点</h4>
+            <ol start="2">
+              <li>首页新增「升级数量」切换：×1 / ×10 / 最大，经理 / 点击 / AI 和各集团升级都能一次升多级，按钮上直接显示升几级、总价多少，钱不够升满档位时按能升的级数算；</li>
+              <li>新增音效：点击、升级、买入、卖出都有声音，首页同一排可以一键静音，设置会记住。</li>
+            </ol>
+          </div>
+
+          <div class="update-group">
+            <h4>股票大改</h4>
+            <ol start="4">
+              <li>股价波动从每 3 秒改成每 10 秒，不再眼花缭乱；</li>
+              <li>交易数量可切换：1股 / 10股 / 100股 / 10%资金 / 50%资金 / 全部，有几百万也能一键买入卖出，不用一股一股点；持仓会显示市值、均价和盈亏百分比；</li>
+              <li>新增「自动买卖」开关：股价比近 20 次均价低 4% 以上自动买入（约用 10% 现金，单只股票仓位最多占总资产 30%），持仓盈利 8% 自动卖出，交易记录会在股票页显示；不会借钱、不会满仓，关掉立即停止。</li>
+            </ol>
+          </div>
+
+          <div class="update-group">
+            <h4>不再打扰</h4>
+            <ol start="7">
+              <li>自动保存改成静默保存，「已自动保存」图标不再老冒出来；只有保存失败时才会提醒。</li>
+            </ol>
+          </div>
+
+          <div class="update-group">
+            <h4>页面和长名单</h4>
+            <ol start="8">
+              <li>每个页面记住自己的滚动位置：去别的页面再返回首页，会回到离开时的位置（比如投资/产业入口那块），不用每次再往下扒拉；</li>
+              <li>招聘名单刷新直接替换旧名单，候选人默认只显示前 12 位，可展开全部；员工名册、主播、直播间等长名单默认折叠成摘要，可展开查看；</li>
+              <li>传媒新增一键操作：「一键开播」把闲置主播全部安排进有空位的直播间，「一键培训全部」所有主播各升 1 级，「一键下播」；招募主播和购买直播间可用「统一数量」×1 / ×5 / ×10 一次买多个；</li>
+              <li>各玩法的人力资源面板新增「一键补齐」：缺多少工效就自动派多少闲置员工，不用一个个点。</li>
+            </ol>
+          </div>
+
+          <p class="update-note">存档兼容：老存档直接延续，进度、账号云存档、TapTap 云存档都不受影响；新设置（音效、升级数量、交易数量、自动买卖开关）会随存档保存。</p>
+        </details>
+
+        <details class="update-card">
+          <summary>
+            <time datetime="2026-12-28">2026.12.28</time>
+            <h3>《首富之路》重大更新：账号云存档上线，经济平衡重做</h3>
+            <span class="update-toggle" aria-hidden="true"></span>
+          </summary>
+          <p class="update-intro">账号云存档上线，经济平衡重做，存档不再丢失。</p>
+
+          <div class="update-group">
+            <h4>账号与云存档（新增）</h4>
+            <ol>
+              <li>新增 cky 账号登录/注册（邮箱+密码），与官网 tmsol.cn 同一账号，官网注册的账号游戏里也能登；</li>
+              <li>不登录也能直接玩；登录后进度自动同步云端，换设备输入账号密码即可恢复；</li>
+              <li>登录一次长期保持，重新进游戏自动登录，不用反复输密码；</li>
+              <li>忘记密码可发送重置邮件；</li>
+              <li>「我的」页新增导出/导入存档（存档文件 + 存档码），没账号也能手动搬存档。</li>
+            </ol>
+          </div>
+
+          <div class="update-group">
+            <h4>存档防丢（修复）</h4>
+            <ol start="6">
+              <li>修复退出游戏一段时间后存档消失的问题：进度同时保存在本机多层备份和云端（TapTap 云存档 + 账号云存档），清理缓存、换设备登录同一账号也能恢复；</li>
+              <li>进游戏自动从多处备份恢复进度最高的一份，不再出现进度被冲掉；</li>
+              <li>存档损坏、存储空间满时有明确提示，不再静默丢档。</li>
+            </ol>
+          </div>
+
+          <div class="update-group">
+            <h4>玩法与平衡（调整）</h4>
+            <ol start="9">
+              <li>移除转生玩法，已有转生点一次性折算成金币补偿，进游戏自动到账；</li>
+              <li>整体放慢资产增长，各产业（航空/航天/传媒/工厂/房产/银行）回本周期统一到约半小时至一小时，不再刷单一产业就爆炸；</li>
+              <li>经理/点击/AI 升级每满 10 级收益翻倍，替代转生的成长曲线；</li>
+              <li>集团创建需要注册资金（传媒 50万 / 工厂 200万 / 航空 1000万 / 航天 1亿），玩法分层解锁；</li>
+              <li>修复投资、商业冒险、银行借贷、股票的刷钱漏洞：冒险费用随资产增长，银行存款利率不再高于贷款利率，股票改为均值回归；</li>
+              <li>离线收益按 40% 效率结算，最多累计 8 小时；</li>
+              <li>事业阶段细化为 11 阶，成就解锁有金币奖励，长期目标更明确。</li>
+            </ol>
+          </div>
+
+          <div class="update-group">
+            <h4>性能与体验（修复）</h4>
+            <ol start="16">
+              <li>修复连点「赚一笔」卡顿、画面上下抖动，连点更顺滑，支持多指连点；</li>
+              <li>首页新增账号入口，「我的」页新增账号与云存档卡，玩法说明同步更新。</li>
+            </ol>
+          </div>
+
+          <p class="update-note">已经丢失的旧进度无法找回，非常抱歉。更新后请正常游玩一分钟以上，让云端备份完成首次同步；建议登录账号，换设备也不怕丢档。</p>
+        </details>
+
+      </div>
+    </div>
+  </section>
+
   <!-- news -->
   <section id="news">
     <div class="wrap">
@@ -425,6 +572,7 @@
         <h2><span class="en">NEWS</span>最新动态</h2>
       </div>
       <div class="news">
+        <a href="#updates"><time>2026.12.28</time><h3>《首富之路》更新：操作体验大改，批量升级、股票自动买卖上线</h3><span class="cat">更新</span></a>
         <a href="https://www.taptap.cn/app/1198237?utm_medium=&amp;utm_source=copy&amp;share_id=" target="_blank" rel="noopener"><time>2026.12.24</time><h3>《创业从无到有》正式上线 TapTap，安卓 / iOS 免费游玩</h3><span class="cat">游戏</span></a>
         <a href="#about"><time>2026.12</time><h3>cky 游戏公司成立，我们的第一款游戏出发了</h3><span class="cat">团队</span></a>
       </div>
@@ -529,6 +677,7 @@
         <div>
           <h4>公司</h4>
           <a href="#about">关于我们</a>
+          <a href="#updates">更新动态</a>
           <a href="#news">最新动态</a>
         </div>
         <div>
